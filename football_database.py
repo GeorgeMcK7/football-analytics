@@ -58,7 +58,121 @@ def import_players(filename):
 
             add_player(name,position,minutes,goals,assists)
 
+def get_players():
+
+    conn=sqlite3.connect("football.db")
+
+    cursor=conn.cursor()
+
+    cursor.execute("""
+    SELECT * FROM PLAYERS
+    """)
+
+    results= cursor.fetchall()
+
+    
+    conn.close()
+
+    return results
+
+def filter_players(position, min_minutes):
+    conn=sqlite3.connect("football.db")
+    cursor=conn.cursor()
+
+    cursor.execute("""
+    SELECT * FROM players
+    WHERE position = ? AND minutes >= ?
+    """, (position,min_minutes))
+
+    results= cursor.fetchall()
+
+    conn.close()
+
+    return results
+
+
+
+
+
+def rank_players(position,min_minutes):
+
+    conn=sqlite3.connect("football.db")
+    cursor=conn.cursor()
+
+    cursor.execute("""
+    SELECT * FROM players
+    WHERE position= ? AND minutes>=?
+    ORDER BY goals DESC
+    """, (position,min_minutes))
+
+    results= cursor.fetchall()
+
+    conn.close()
+
+    return results
+
+def find_top_assisters(position, min_minutes, min_assists):
+
+    conn=sqlite3.connect("football.db")
+
+    cursor=conn.cursor()
+
+    cursor.execute("""
+    SELECT * FROM players
+    WHERE position==? AND minutes>=? AND assists >=?
+    ORDER BY assists DESC
+    """, (position,min_minutes,min_assists))
+
+    results=cursor.fetchall()
+
+    
+
+    conn.close()
+
+    return results
+
+def calculate_per_90():
+
+    conn=sqlite3.connect("football.db")
+
+    cursor=conn.cursor()
+
+    cursor.execute("""
+        SELECT name,
+            
+           CASE
+               WHEN minutes =0 THEN 0
+               ELSE (goals * 90.0)/ minutes 
+            END AS goals_per_90,
+
+           CASE
+               WHEN minutes =0 THEN 0
+               ELSE (assists * 90.0)/ minutes
+            END AS assists_per_90,
+           CASE
+               WHEN minutes =0 THEN 0
+               ELSE (goals + assists)*90.0 / minutes
+           END AS ga_per_90
+           
+        FROM players
+        ORDER BY ga_per_90 DESC
+    """)
+
+    results=cursor.fetchall()
+
+    conn.close()
+
+ 
+    return results
+    
+
+
 if __name__ == "__main__":
     create_database()
-    import_players("players.csv")
-    
+    # import_players("players.csv")
+
+    print(get_players())
+    print(filter_players("CM", 900))
+    print(rank_players("CM", 900))
+    print(find_top_assisters("CM", 900, 5))
+    print(calculate_per_90())
