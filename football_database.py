@@ -169,10 +169,14 @@ def calculate_per_90():
 
 if __name__ == "__main__":
     create_database()
-    # import_players("players.csv")
+
+    if not get_players():
+        import_players("players.csv")
 
     print(get_players())
     print(filter_players("CM", 900))
     print(rank_players("CM", 900))
     print(find_top_assisters("CM", 900, 5))
     print(calculate_per_90())
+
+    
