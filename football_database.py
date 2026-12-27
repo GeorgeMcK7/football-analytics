@@ -164,6 +164,67 @@ def calculate_per_90():
 
  
     return results
+
+def update_player_status(name, minutes, goals, assists):
+
+    name=name.strip()
+
+    if minutes <0:
+        print("Minutes cannot be negative")
+        return False
+    elif goals <0:
+        print("Goals cannot be negative")
+        return False
+    elif assists <0:
+        print("Assists cannot be negative")
+        return False
+    elif name=="":
+        print("Empty name is not accepted")
+        return False
+    
+    conn = sqlite3.connect("football.db")
+    cursor = conn.cursor()
+    cursor.execute("""
+    UPDATE players
+    SET minutes = minutes + ?,
+    goals = goals + ?,
+    assists = assists + ?
+    WHERE name = ?
+    """, (minutes,goals,assists,name))
+    if cursor.rowcount ==0:
+        print("Player not found")
+        conn.close()
+        return False
+    
+
+    conn.commit()
+
+    conn.close()
+    return True
+
+def delete_player(name):
+
+    name=name.strip()
+
+    conn=sqlite3.connect("football.db")
+
+    cursor=conn.cursor()
+
+    cursor.execute("""
+    DELETE FROM players
+    WHERE name = ?
+    """, (name,))
+
+    if cursor.rowcount == 0:
+        print("Player not found")
+        conn.close()
+        return False
+
+    conn.commit()
+
+    conn.close()
+
+    return True
     
 
 
@@ -178,5 +239,6 @@ if __name__ == "__main__":
     print(rank_players("CM", 900))
     print(find_top_assisters("CM", 900, 5))
     print(calculate_per_90())
-
+    
+    
     
